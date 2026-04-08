@@ -9,7 +9,7 @@ class Department < ApplicationRecord
         id: id,
         name: name,
         total_seats: total_seats,
-        current_seats: current_seats
+        no_of_booked_seats: no_of_booked_seats
         }
     end
 end

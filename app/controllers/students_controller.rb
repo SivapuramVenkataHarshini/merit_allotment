@@ -4,18 +4,31 @@ class StudentsController < ApplicationController
     def create
         dept_ids = convert_preferences_to_ids(params[:student][:preferences])
 
+        cutoff = 39
+
+        departments = Department.where(id: dept_ids)
+
+        has_seat = departments.any? do |dept|
+            dept.no_of_booked_seats < dept.total_seats
+        end
+
+        status =
+            if params[:student][:merit_score].to_i >= cutoff && has_seat
+                "Selected"
+            else
+                "Rejected"
+            end
         student = Student.create!(
-        name: params[:student][:name],
-        email: params[:student][:email],
-        merit_score: params[:student][:merit_score],
-        preferences: dept_ids,
-        status: "Selected",
-        allotted: false
+            name: params[:student][:name],
+            email: params[:student][:email],
+            merit_score: params[:student][:merit_score],
+            preferences: dept_ids,
+            status: status,
+            allotted: false
         )
 
         render json: student
     end
-
     def index
         students = Student.search("*").results.map(&:_source)
         render json: students
